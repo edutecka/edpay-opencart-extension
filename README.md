@@ -1,6 +1,8 @@
 # EDPay for OpenCart — Official Development Preview
 
-**Version:** 1.6.0
+## Version 1.6.1
+
+This patch updates release metadata and documents alignment with EDPay Partner API v1. The payment flow remains payment creation followed by hosted checkout at `/v1/payments/{id}/public-checkout`, with separate stable idempotency keys; request behavior is unchanged.
 
 This repository is an implementation preview, not a production release. **It is not installable as a complete OpenCart extension in its current state.** The repository contains a catalog payment controller and model, plus an English catalog language file; it does not include the admin configuration screens, catalog view, or an OpenCart installer package. Compatibility with specific OpenCart versions has not been validated.
 
@@ -36,7 +38,7 @@ There is no included admin screen to enter or manage these settings. The control
 
 Partner API requests require both keys together: pair `pk_test_...` with `sk_test_...`, or `pk_live_...` with `sk_live_...`. The controller rejects missing, malformed, or cross-environment pairs before sending a request.
 
-The controller defaults the API base URL to `https://api-pay.edutecka.com`; configure `payment_edpay_api_url` to the correct authorized environment before testing. Link and session requests use stable order-based idempotency keys.
+The controller defaults the API base URL to `https://api-pay.edutecka.com`; configure `payment_edpay_api_url` to the correct authorized environment before testing. Payment creation and hosted-checkout session creation use separate stable order-based idempotency keys.
 
 ## Webhook route and security limitations
 
