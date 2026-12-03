@@ -1,8 +1,11 @@
 # EDPay for OpenCart — Official Development Preview
 
-## Version 1.6.1
+## Version 1.6.2
 
 This patch updates release metadata and documents alignment with EDPay Partner API v1. The payment flow remains payment creation followed by hosted checkout at `/v1/payments/{id}/public-checkout`, with separate stable idempotency keys; request behavior is unchanged.
+
+EDPay Wallet follows the hosted-checkout contract. This integration redirects the buyer to the EDPay-hosted checkout, where the buyer chooses account approval (device approval or email code) or QR when available. The integration does not make custom wallet authorization calls. For a custom server-to-server UI, `POST /v1/payments` returns `data.edpay_wallet.qr` as JSON metadata (`type=edpay-wallet-payment`, `version=1`, `challenge_id`), without an image, URL, link, amount, currency, or secret; generate the QR image locally and confirm payment through status or a verified webhook.
+
 
 This repository is an implementation preview, not a production release. **It is not installable as a complete OpenCart extension in its current state.** The repository contains a catalog payment controller and model, plus an English catalog language file; it does not include the admin configuration screens, catalog view, or an OpenCart installer package. Compatibility with specific OpenCart versions has not been validated.
 
@@ -34,7 +37,7 @@ The catalog controller expects an existing OpenCart order and reads these settin
 - `payment_edpay_order_status_id`
 - `payment_edpay_title`, `payment_edpay_sort_order`, and optionally `payment_edpay_geo_zone_id`
 
-There is no included admin screen to enter or manage these settings. The controller creates one parent payment with `POST /v1/payments`, then starts hosted checkout for it with `POST /v1/payments/{id}/public-checkout`, using stable order-based `Idempotency-Key` values. It builds the hosted URL from the returned opaque token using the documented frontend URL `https://pay.edutecka.com/pay?token=...&pk=...`.
+There is no included admin screen to enter or manage these settings. The controller creates one parent payment with `POST /v1/payments`, then starts hosted checkout for it with `POST /v1/payments/{id}/public-checkout`, using stable order-based `Idempotency-Key` values. It builds the hosted URL from the returned opaque token using the documented frontend URL `https://pay.edutecka.com/pay/{token}?pk=...`.
 
 Partner API requests require both keys together: pair `pk_test_...` with `sk_test_...`, or `pk_live_...` with `sk_live_...`. The controller rejects missing, malformed, or cross-environment pairs before sending a request.
 
