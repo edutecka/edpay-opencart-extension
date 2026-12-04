@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+  <name>EDPay Hosted Checkout</name>
+  <code>edpay_hosted_checkout</code>
+  <version>1.6.3-dev</version>
+  <author>EDPay</author>
+  <link>https://docs-pay.edutecka.com/plugins/opencart/</link>
+</modification>

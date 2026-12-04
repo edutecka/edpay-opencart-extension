@@ -1,0 +1,24 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header"><div class="container-fluid">
+    <div class="pull-right"><button type="submit" form="form-edpay" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button><a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a></div>
+    <h1>{{ heading_title }}</h1><ul class="breadcrumb">{% for breadcrumb in breadcrumbs %}<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ul>
+  </div></div>
+  <div class="container-fluid">{% if error_warning %}<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>{% endif %}
+    <div class="panel panel-default"><div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3></div><div class="panel-body">
+      <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-edpay" class="form-horizontal">
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label><div class="col-sm-10"><select name="payment_edpay_status" id="input-status" class="form-control"><option value="1" {% if payment_edpay_status %}selected="selected"{% endif %}>{{ text_enabled }}</option><option value="0" {% if not payment_edpay_status %}selected="selected"{% endif %}>{{ text_disabled }}</option></select></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-title">{{ entry_title }}</label><div class="col-sm-10"><input type="text" name="payment_edpay_title" value="{{ payment_edpay_title }}" id="input-title" class="form-control" /></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-public-key">{{ entry_public_key }}</label><div class="col-sm-10"><input type="text" name="payment_edpay_public_key" value="{{ payment_edpay_public_key }}" id="input-public-key" class="form-control" autocomplete="off" /></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-private-key">{{ entry_private_key }}</label><div class="col-sm-10"><input type="password" name="payment_edpay_private_key" value="" id="input-private-key" class="form-control" autocomplete="new-password" /><p class="help-block">{{ help_private_key }}</p></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-api-url">{{ entry_api_url }}</label><div class="col-sm-10"><input type="url" name="payment_edpay_api_url" value="{{ payment_edpay_api_url }}" id="input-api-url" class="form-control" /></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-webhook-secret">{{ entry_webhook_secret }}</label><div class="col-sm-10"><input type="password" name="payment_edpay_webhook_secret" value="" id="input-webhook-secret" class="form-control" autocomplete="new-password" /><p class="help-block">{{ help_webhook_secret }}</p></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-tolerance">{{ entry_webhook_tolerance }}</label><div class="col-sm-10"><input type="number" min="0" name="payment_edpay_webhook_tolerance_seconds" value="{{ payment_edpay_webhook_tolerance_seconds }}" id="input-tolerance" class="form-control" /></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-order-status">{{ entry_order_status }}</label><div class="col-sm-10"><select name="payment_edpay_order_status_id" id="input-order-status" class="form-control">{% for order_status in order_statuses %}<option value="{{ order_status.order_status_id }}" {% if order_status.order_status_id == payment_edpay_order_status_id %}selected="selected"{% endif %}>{{ order_status.name }}</option>{% endfor %}</select></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-geo-zone">{{ entry_geo_zone }}</label><div class="col-sm-10"><select name="payment_edpay_geo_zone_id" id="input-geo-zone" class="form-control"><option value="0">{{ text_select }}</option>{% for geo_zone in geo_zones %}<option value="{{ geo_zone.geo_zone_id }}" {% if geo_zone.geo_zone_id == payment_edpay_geo_zone_id %}selected="selected"{% endif %}>{{ geo_zone.name }}</option>{% endfor %}</select></div></div>
+        <div class="form-group"><label class="col-sm-2 control-label" for="input-sort-order">{{ entry_sort_order }}</label><div class="col-sm-10"><input type="number" name="payment_edpay_sort_order" value="{{ payment_edpay_sort_order }}" id="input-sort-order" class="form-control" /></div></div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{{ footer }}

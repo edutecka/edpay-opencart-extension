@@ -1,0 +1,25 @@
+<?php
+$_['heading_title'] = 'EDPay';
+$_['text_home'] = 'Home';
+$_['text_extension'] = 'Extensions';
+$_['text_edit'] = 'Configure EDPay hosted checkout';
+$_['text_success'] = 'Success: EDPay settings have been saved.';
+$_['text_enabled'] = 'Enabled';
+$_['text_disabled'] = 'Disabled';
+$_['text_select'] = '-- Please Select --';
+$_['entry_status'] = 'Status';
+$_['entry_title'] = 'Checkout title';
+$_['entry_public_key'] = 'Public key';
+$_['entry_private_key'] = 'Private key';
+$_['entry_api_url'] = 'Partner API URL';
+$_['entry_webhook_secret'] = 'Webhook signing secret';
+$_['entry_webhook_tolerance'] = 'Webhook timestamp tolerance (seconds)';
+$_['entry_order_status'] = 'Paid order status';
+$_['entry_geo_zone'] = 'Geo zone';
+$_['entry_sort_order'] = 'Sort order';
+$_['help_private_key'] = 'Leave blank to keep the saved key. Test and live keys must belong to the same environment.';
+$_['help_webhook_secret'] = 'Leave blank to keep the saved secret. Configure the matching endpoint secret in EDPay.';
+$_['error_permission'] = 'Warning: You do not have permission to modify EDPay settings.';
+$_['error_keys'] = 'Enter a matching EDPay public and private key pair. The private key is required when enabling the gateway.';
+$_['error_webhook'] = 'A webhook signing secret is required when the gateway is enabled.';
+$_['error_api_url'] = 'Enter a valid HTTP or HTTPS Partner API URL.';

@@ -3,20 +3,48 @@
  * EDPay OpenCart Payment Model
  */
 class ModelExtensionPaymentEdpay extends Model {
+    private $tableEnsured = false;
+
     private function ensureOrderLinkTable(): void {
+        if ($this->tableEnsured) return;
         $this->db->query("CREATE TABLE IF NOT EXISTS `" . DB_PREFIX . "edpay_order_payment` (
             `reference` varchar(100) NOT NULL,
             `order_id` int NOT NULL,
             `amount_minor` bigint unsigned NOT NULL,
             `currency` char(3) NOT NULL,
+            `created_payment_id` varchar(100) DEFAULT NULL,
             `payment_id` varchar(100) DEFAULT NULL,
-            PRIMARY KEY (`reference`), UNIQUE KEY `payment_id` (`payment_id`)
+            `settled_at` datetime DEFAULT NULL,
+            PRIMARY KEY (`reference`), UNIQUE KEY `created_payment_id` (`created_payment_id`), UNIQUE KEY `payment_id` (`payment_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        // Upgrade tables created by the earlier preview without dropping order data.
+        $columns = $this->db->query("SHOW COLUMNS FROM `" . DB_PREFIX . "edpay_order_payment`");
+        $names = array_column($columns->rows, 'Field');
+        if (!in_array('created_payment_id', $names, true)) {
+            $this->db->query("ALTER TABLE `" . DB_PREFIX . "edpay_order_payment` ADD `created_payment_id` varchar(100) DEFAULT NULL, ADD UNIQUE KEY `created_payment_id` (`created_payment_id`)");
+        }
+        if (!in_array('settled_at', $names, true)) {
+            $this->db->query("ALTER TABLE `" . DB_PREFIX . "edpay_order_payment` ADD `settled_at` datetime DEFAULT NULL");
+        }
+        // In the existing schema, payment_id was written only after settlement.
+        // Preserve that state; new checkouts store their ID separately in created_payment_id.
+        $this->db->query("UPDATE `" . DB_PREFIX . "edpay_order_payment` SET settled_at = NOW() WHERE payment_id IS NOT NULL AND settled_at IS NULL");
+        $this->tableEnsured = true;
     }
 
-    public function saveOrderPayment(string $reference, int $orderId, int $amountMinor, string $currency): void {
+    public function install(): void {
         $this->ensureOrderLinkTable();
-        $this->db->query("INSERT INTO `" . DB_PREFIX . "edpay_order_payment` SET reference = '" . $this->db->escape($reference) . "', order_id = '" . (int) $orderId . "', amount_minor = '" . (int) $amountMinor . "', currency = '" . $this->db->escape($currency) . "' ON DUPLICATE KEY UPDATE order_id = VALUES(order_id), amount_minor = VALUES(amount_minor), currency = VALUES(currency)");
+    }
+
+    public function uninstall(): void {
+        // Keep payment/order mapping for audit and recovery after an extension is disabled.
+    }
+
+    public function saveOrderPayment(string $reference, int $orderId, int $amountMinor, string $currency, string $paymentId): bool {
+        $this->ensureOrderLinkTable();
+        $this->db->query("INSERT INTO `" . DB_PREFIX . "edpay_order_payment` SET reference = '" . $this->db->escape($reference) . "', order_id = '" . (int) $orderId . "', amount_minor = '" . (int) $amountMinor . "', currency = '" . $this->db->escape(strtoupper($currency)) . "', created_payment_id = '" . $this->db->escape($paymentId) . "' ON DUPLICATE KEY UPDATE order_id = IF((created_payment_id IS NULL AND payment_id IS NULL) OR created_payment_id = VALUES(created_payment_id), VALUES(order_id), order_id), amount_minor = IF((created_payment_id IS NULL AND payment_id IS NULL) OR created_payment_id = VALUES(created_payment_id), VALUES(amount_minor), amount_minor), currency = IF((created_payment_id IS NULL AND payment_id IS NULL) OR created_payment_id = VALUES(created_payment_id), VALUES(currency), currency), created_payment_id = IF((created_payment_id IS NULL AND payment_id IS NULL) OR created_payment_id = VALUES(created_payment_id), VALUES(created_payment_id), created_payment_id)");
+        $mapping = $this->getOrderReference($reference);
+        return isset($mapping['created_payment_id']) && hash_equals((string) $mapping['created_payment_id'], $paymentId);
     }
 
     public function getOrderReference(string $reference): array {
@@ -25,8 +53,15 @@ class ModelExtensionPaymentEdpay extends Model {
         return $query->row;
     }
 
+    public function getOrderReferenceForUpdate(string $reference): array {
+        $this->ensureOrderLinkTable();
+        $query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "edpay_order_payment` WHERE reference = '" . $this->db->escape($reference) . "' LIMIT 1 FOR UPDATE");
+        return $query->row;
+    }
+
     public function claimOrderPayment(string $reference, string $paymentId): bool {
-        $this->db->query("UPDATE `" . DB_PREFIX . "edpay_order_payment` SET payment_id = '" . $this->db->escape($paymentId) . "' WHERE reference = '" . $this->db->escape($reference) . "' AND payment_id IS NULL");
+        $this->ensureOrderLinkTable();
+        $this->db->query("UPDATE `" . DB_PREFIX . "edpay_order_payment` SET payment_id = '" . $this->db->escape($paymentId) . "', settled_at = NOW() WHERE reference = '" . $this->db->escape($reference) . "' AND created_payment_id = '" . $this->db->escape($paymentId) . "' AND payment_id IS NULL AND settled_at IS NULL");
         return $this->db->countAffected() === 1;
     }
 

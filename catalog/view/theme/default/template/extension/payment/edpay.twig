@@ -1,0 +1,28 @@
+<div class="buttons">
+  <div class="pull-right">
+    <button type="button" id="button-confirm" data-loading-text="{{ text_loading }}" class="btn btn-primary">{{ button_confirm }}</button>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#button-confirm').on('click', function() {
+	var button = this;
+	$.ajax({
+		url: '{{ action }}',
+		type: 'post',
+		dataType: 'json',
+		beforeSend: function() { $(button).button('loading'); },
+		complete: function() { $(button).button('reset'); },
+		success: function(json) {
+			if (json.redirect) window.location = json.redirect;
+			if (json.error) {
+				$('#payment-edpay-error').remove();
+				$('#button-confirm').before('<div id="payment-edpay-error" class="alert alert-danger">' + $('<div>').text(json.error).html() + '</div>');
+			}
+		},
+		error: function() {
+			$('#payment-edpay-error').remove();
+			$('#button-confirm').before('<div id="payment-edpay-error" class="alert alert-danger">{{ text_error|e('js') }}</div>');
+		}
+	});
+});
+//--></script>
