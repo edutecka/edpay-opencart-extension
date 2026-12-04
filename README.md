@@ -20,7 +20,7 @@ In an OpenCart 3.0.3.8 test store, upload that archive from **Extensions → Ins
 
 Configure the paired EDPay public/private keys, Partner API base URL, webhook signing secret, paid order status, and optional geo zone. The private key and webhook secret are write-only in the form: leaving either password input blank retains the saved secret. Use test keys with a test API environment and matching webhook secret before attempting live transactions.
 
-The extension creates one EDPay payment for the OpenCart order and attaches a hosted checkout session to it. The customer is redirected to `https://pay.edutecka.com/pay/{token}?pk=...`; gateway selection and EDPay Wallet authorization remain inside EDPay-hosted checkout.
+The extension creates one EDPay payment for the OpenCart order and attaches a hosted checkout session to it. The customer is redirected to `https://pay.edutecka.com/pay/{token}?pk=...`; gateway selection and EDPay Wallet authorization remain inside EDPay-hosted checkout. Hosted checkout collects an eight-digit email code for EDPay account-number confirmation and manages QR confirmation. After an authenticated payer scans the QR, EDPay requires a six-digit TOTP when configured, otherwise an eight-digit email code. This extension does not implement wallet codes, scanning, or approval.
 
 ## Webhook
 
